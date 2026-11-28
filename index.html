@@ -1,0 +1,858 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QuietTable — Food Access Without the Shame</title>
+
+  <!-- Google Fonts: Cormorant Garamond (Editorial Display) & Plus Jakarta Sans (UI & Body) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Refined Luxury Design Tokens -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            obsidian: '#0B0B0D',
+            obsidianElevated: '#131317',
+            ivory: '#F5F1EA',
+            ivorySoft: '#ECE6DC',
+            bronze: '#C6A47E',
+            bronzeHover: '#B38F66',
+            hairlineDark: '#232329',
+            hairlineLight: '#E2DBD0',
+            inkLight: '#F5F1EA',
+            inkDark: '#0B0B0D',
+            mutedOnDark: '#A0A0AA',
+            mutedOnLight: '#59585E'
+          },
+          fontFamily: {
+            serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+            sans: ['"Plus Jakarta Sans"', '-apple-system', 'BlinkMacSystemFont', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      background-color: #0B0B0D;
+      color: #F5F1EA;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: clip;
+    }
+
+    h1, h2, h3, .font-editorial {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+    }
+
+    button:focus-visible,
+    a:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    textarea:focus-visible {
+      outline: 1.5px solid #C6A47E;
+      outline-offset: 3px;
+    }
+
+    /* Hardware-accelerated scroll reveal */
+    .reveal {
+      opacity: 0;
+      transform: translate3d(0, 22px, 0);
+      transition:
+        opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms),
+        transform 0.75s cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms);
+      will-change: transform, opacity;
+    }
+
+    .reveal.is-visible {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
+
+    @keyframes modalGlide {
+      from {
+        opacity: 0;
+        transform: translate3d(0, 12px, 0) scale(0.99);
+      }
+      to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1);
+      }
+    }
+
+    .animate-modal {
+      animation: modalGlide 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Respect reduced motion preferences */
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+
+      .reveal {
+        opacity: 1 !important;
+        transform: none !important;
+        transition: none !important;
+      }
+
+      .animate-modal {
+        animation: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-obsidian text-inkLight selection:bg-bronze/25 selection:text-ivory">
+
+  <!-- Screen Reader Live Announcer -->
+  <div id="sr-announcer" class="sr-only" aria-live="polite"></div>
+
+  <!-- =========================================================
+       HEADER
+  ========================================================= -->
+  <header class="sticky top-0 z-40 bg-obsidian/90 backdrop-blur-md border-b border-hairlineDark">
+    <div class="max-w-6xl mx-auto px-5 sm:px-8 h-16 flex items-center justify-between">
+      <a href="#" class="flex items-center gap-2.5 group">
+        <span class="w-2 h-2 rounded-full bg-bronze transition-transform duration-300 group-hover:scale-125" aria-hidden="true"></span>
+        <span class="font-editorial text-2xl tracking-wide text-ivory">QuietTable</span>
+      </a>
+
+      <nav class="hidden md:flex items-center gap-8 text-xs uppercase tracking-[0.16em] text-mutedOnDark" aria-label="Primary navigation">
+        <a href="#findings" class="hover:text-ivory transition-colors py-1">Key Findings</a>
+        <a href="#how-it-works" class="hover:text-ivory transition-colors py-1">How It Works</a>
+        <a href="#footer" class="hover:text-ivory transition-colors py-1">Privacy</a>
+      </nav>
+
+      <div class="flex items-center gap-2">
+        <button
+          type="button"
+          onclick="openRequestModal()"
+          class="bg-bronze hover:bg-bronzeHover text-obsidian text-xs font-semibold uppercase tracking-[0.12em] px-4 py-2.5 rounded-full transition-colors cursor-pointer"
+        >
+          Request food privately
+        </button>
+
+        <button
+          type="button"
+          id="mobile-menu-toggle"
+          aria-expanded="false"
+          aria-controls="mobile-nav"
+          aria-label="Toggle menu"
+          class="md:hidden p-2 rounded-lg border border-hairlineDark text-ivory hover:border-bronze/60 transition-colors cursor-pointer"
+        >
+          <svg id="icon-hamburger" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M4 17h16" />
+          </svg>
+          <svg id="icon-close" class="w-4 h-4 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Navigation -->
+    <div id="mobile-nav" class="hidden md:hidden border-t border-hairlineDark bg-obsidian px-5 py-4 space-y-2 text-xs uppercase tracking-[0.16em] text-mutedOnDark">
+      <a href="#findings" class="mobile-link block py-2 hover:text-ivory transition-colors">Key Findings</a>
+      <a href="#how-it-works" class="mobile-link block py-2 hover:text-ivory transition-colors">How It Works</a>
+      <a href="#footer" class="mobile-link block py-2 hover:text-ivory transition-colors">Privacy</a>
+    </div>
+  </header>
+
+  <main>
+    <!-- =========================================================
+         HERO
+    ========================================================= -->
+    <section class="pt-20 pb-24 sm:pt-28 sm:pb-32 border-b border-hairlineDark">
+      <div class="max-w-5xl mx-auto px-5 sm:px-8">
+        <p class="reveal text-xs uppercase tracking-[0.2em] text-bronze font-medium mb-6" style="--reveal-delay: 0ms;">
+          Dignified, Low-Barrier Food Access
+        </p>
+
+        <h1 class="reveal font-editorial text-5xl sm:text-7xl lg:text-[5.5rem] font-medium text-ivory leading-[1.02] tracking-tight max-w-4xl" style="--reveal-delay: 90ms;">
+          Food access without the shame.
+        </h1>
+
+        <p class="reveal text-base sm:text-lg text-mutedOnDark leading-relaxed max-w-2xl mt-7" style="--reveal-delay: 180ms;">
+          Hidden hunger rarely looks like a stereotype. It affects working households stretched by rising costs, isolated seniors facing mobility limits, and neighbors hit by sudden financial shock—quietly, behind closed doors.
+        </p>
+
+        <div class="reveal flex flex-wrap items-center gap-4 mt-10" style="--reveal-delay: 260ms;">
+          <button
+            type="button"
+            onclick="openRequestModal()"
+            class="bg-bronze hover:bg-bronzeHover text-obsidian text-sm font-semibold px-6 py-3.5 rounded-full transition-colors cursor-pointer"
+          >
+            Request food privately
+          </button>
+
+          <a
+            href="#findings"
+            class="inline-flex items-center gap-2 text-sm font-medium text-ivory/90 hover:text-bronze border border-hairlineDark hover:border-bronze/50 px-6 py-3.5 rounded-full transition-colors"
+          >
+            <span>Key findings</span>
+            <span aria-hidden="true">&darr;</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         RESEARCH & BOTTLENECK (CHAMPAGNE IVORY BAND)
+    ========================================================= -->
+    <section id="findings" class="bg-ivory text-inkDark py-24 sm:py-32 border-b border-hairlineLight">
+      <div class="max-w-6xl mx-auto px-5 sm:px-8 space-y-16">
+
+        <!-- Section Intro -->
+        <div class="max-w-2xl space-y-4">
+          <p class="reveal text-xs uppercase tracking-[0.2em] text-mutedOnLight font-semibold">
+            Research &amp; Bottlenecks
+          </p>
+          <h2 class="reveal font-editorial text-4xl sm:text-5xl font-medium text-inkDark leading-[1.08]" style="--reveal-delay: 80ms;">
+            Why people in urgent need go without.
+          </h2>
+          <p class="reveal text-sm sm:text-base text-mutedOnLight leading-relaxed" style="--reveal-delay: 150ms;">
+            Scarcity is only part of the gap. Public visibility, administrative friction, and physical barriers turn asking for food into an ordeal most quietly avoid.
+          </p>
+        </div>
+
+        <!-- Three Concise Research Callouts -->
+        <div class="grid grid-cols-1 md:grid-cols-3 border-t border-hairlineLight">
+          <article class="reveal py-8 md:pr-8 md:border-r border-b md:border-b-0 border-hairlineLight space-y-3" style="--reveal-delay: 0ms;">
+            <span class="text-xs font-semibold uppercase tracking-[0.16em] text-bronze">01 &bull; Stigma</span>
+            <h3 class="font-editorial text-2xl sm:text-3xl text-inkDark">Anticipated &amp; internalized shame</h3>
+            <p class="text-sm text-mutedOnLight leading-relaxed">
+              Fear of being seen by neighbors, coworkers, or acquaintances—or feeling like asking means personal failure—keeps households silent.
+            </p>
+          </article>
+
+          <article class="reveal py-8 md:px-8 md:border-r border-b md:border-b-0 border-hairlineLight space-y-3" style="--reveal-delay: 110ms;">
+            <span class="text-xs font-semibold uppercase tracking-[0.16em] text-bronze">02 &bull; Mobility</span>
+            <h3 class="font-editorial text-2xl sm:text-3xl text-inkDark">Queues, stairs &amp; carrying limits</h3>
+            <p class="text-sm text-mutedOnLight leading-relaxed">
+              Standing in line, navigating transit, or carrying heavy bags excludes older adults, people with chronic pain, and caregivers with limited time.
+            </p>
+          </article>
+
+          <article class="reveal py-8 md:pl-8 space-y-3" style="--reveal-delay: 220ms;">
+            <span class="text-xs font-semibold uppercase tracking-[0.16em] text-bronze">03 &bull; Hidden Strain</span>
+            <h3 class="font-editorial text-2xl sm:text-3xl text-inkDark">Sudden shock &amp; elastic food budgets</h3>
+            <p class="text-sm text-mutedOnLight leading-relaxed">
+              Rent and bills are rigid; groceries are often the first cut after a medical bill, wage delay, or car repair—even among full-time workers.
+            </p>
+          </article>
+        </div>
+
+        <!-- Clean Bottleneck vs. QuietTable Comparison Rows -->
+        <div class="space-y-2">
+          <div class="reveal flex flex-col sm:flex-row sm:items-end justify-between gap-2 pb-4 border-b border-hairlineLight">
+            <h3 class="font-editorial text-2xl sm:text-3xl text-inkDark">Traditional Bottleneck vs. QuietTable</h3>
+            <span class="text-xs uppercase tracking-[0.14em] text-mutedOnLight">Precision access shifts</span>
+          </div>
+
+          <div class="divide-y divide-hairlineLight border-b border-hairlineLight">
+            <!-- Row 1 -->
+            <div class="reveal py-5 grid grid-cols-1 md:grid-cols-12 gap-3 md:gap-6 items-baseline" style="--reveal-delay: 0ms;">
+              <div class="md:col-span-3 text-xs uppercase tracking-[0.14em] font-semibold text-inkDark">Visibility</div>
+              <div class="md:col-span-4 text-sm text-mutedOnLight">Public queues &amp; branded bags</div>
+              <div class="md:col-span-5 text-sm font-medium text-inkDark flex items-center gap-2">
+                <span class="w-1.5 h-1.5 rounded-full bg-bronze shrink-0" aria-hidden="true"></span>
+                <span>Private requests &amp; discreet unbranded hand-off</span>
+              </div>
+            </div>
+
+            <!-- Row 2 -->
+            <div class="reveal py-5 grid grid-cols-1 md:grid-cols-12 gap-3 md:gap-6 items-baseline" style="--reveal-delay: 70ms;">
+              <div class="md:col-span-3 text-xs uppercase tracking-[0.14em] font-semibold text-inkDark">Eligibility</div>
+              <div class="md:col-span-4 text-sm text-mutedOnLight">ID checks, forms &amp; proving poverty</div>
+              <div class="md:col-span-5 text-sm font-medium text-inkDark flex items-center gap-2">
+                <span class="w-1.5 h-1.5 rounded-full bg-bronze shrink-0" aria-hidden="true"></span>
+                <span>Zero means-testing—asking today is enough</span>
+              </div>
+            </div>
+
+            <!-- Row 3 -->
+            <div class="reveal py-5 grid grid-cols-1 md:grid-cols-12 gap-3 md:gap-6 items-baseline" style="--reveal-delay: 140ms;">
+              <div class="md:col-span-3 text-xs uppercase tracking-[0.14em] font-semibold text-inkDark">Physical Effort</div>
+              <div class="md:col-span-4 text-sm text-mutedOnLight">Fixed hours, long stands &amp; heavy loads</div>
+              <div class="md:col-span-5 text-sm font-medium text-inkDark flex items-center gap-2">
+                <span class="w-1.5 h-1.5 rounded-full bg-bronze shrink-0" aria-hidden="true"></span>
+                <span>Doorstep drop-off, locker pickup &amp; mobility-aware staples</span>
+              </div>
+            </div>
+
+            <!-- Row 4 -->
+            <div class="reveal py-5 grid grid-cols-1 md:grid-cols-12 gap-3 md:gap-6 items-baseline" style="--reveal-delay: 210ms;">
+              <div class="md:col-span-3 text-xs uppercase tracking-[0.14em] font-semibold text-inkDark">Timing</div>
+              <div class="md:col-span-4 text-sm text-mutedOnLight">Delayed until crisis peaks</div>
+              <div class="md:col-span-5 text-sm font-medium text-inkDark flex items-center gap-2">
+                <span class="w-1.5 h-1.5 rounded-full bg-bronze shrink-0" aria-hidden="true"></span>
+                <span>Immediate, quiet support during sudden hardship</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- =========================================================
+         HOW IT WORKS (3 CONCISE STEPS)
+    ========================================================= -->
+    <section id="how-it-works" class="bg-obsidian text-inkLight py-24 sm:py-32 border-b border-hairlineDark">
+      <div class="max-w-6xl mx-auto px-5 sm:px-8 space-y-14">
+
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-6">
+          <div class="space-y-3 max-w-xl">
+            <p class="reveal text-xs uppercase tracking-[0.2em] text-bronze font-medium">How It Works</p>
+            <h2 class="reveal font-editorial text-4xl sm:text-5xl font-medium text-ivory leading-[1.08]" style="--reveal-delay: 80ms;">
+              Three calm steps. Zero interrogation.
+            </h2>
+          </div>
+
+          <button
+            type="button"
+            onclick="openRequestModal()"
+            class="reveal self-start sm:self-auto bg-bronze hover:bg-bronzeHover text-obsidian text-xs font-semibold uppercase tracking-[0.14em] px-5 py-3 rounded-full transition-colors cursor-pointer"
+            style="--reveal-delay: 140ms;"
+          >
+            Try private request
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <!-- Step 1 -->
+          <div class="reveal bg-obsidianElevated border border-hairlineDark rounded-2xl p-7 space-y-4" style="--reveal-delay: 0ms;">
+            <span class="font-editorial text-3xl text-bronze">1.</span>
+            <h3 class="font-editorial text-2xl sm:text-3xl text-ivory">Ask privately</h3>
+            <p class="text-sm text-mutedOnDark leading-relaxed">
+              Choose the food format and arrival window that fit your household in under a minute.
+            </p>
+          </div>
+
+          <!-- Step 2 -->
+          <div class="reveal bg-obsidianElevated border border-hairlineDark rounded-2xl p-7 space-y-4" style="--reveal-delay: 110ms;">
+            <span class="font-editorial text-3xl text-bronze">2.</span>
+            <h3 class="font-editorial text-2xl sm:text-3xl text-ivory">Skip proof &amp; queues</h3>
+            <p class="text-sm text-mutedOnDark leading-relaxed">
+              No income paperwork, ID checks, or public lines—your request is respected at face value.
+            </p>
+          </div>
+
+          <!-- Step 3 -->
+          <div class="reveal bg-obsidianElevated border border-hairlineDark rounded-2xl p-7 space-y-4" style="--reveal-delay: 220ms;">
+            <span class="font-editorial text-3xl text-bronze">3.</span>
+            <h3 class="font-editorial text-2xl sm:text-3xl text-ivory">Receive quietly</h3>
+            <p class="text-sm text-mutedOnDark leading-relaxed">
+              Get discreet doorstep delivery or private locker pickup packed without labels that single you out.
+            </p>
+          </div>
+        </div>
+
+      </div>
+    </section>
+  </main>
+
+  <!-- =========================================================
+       MINIMALIST EDITORIAL FOOTER
+  ========================================================= -->
+  <footer id="footer" class="bg-obsidian text-inkLight py-14">
+    <div class="max-w-6xl mx-auto px-5 sm:px-8 flex flex-col md:flex-row md:items-center justify-between gap-6">
+      <div class="space-y-1.5">
+        <div class="font-editorial text-2xl text-ivory">QuietTable</div>
+        <p class="text-sm text-bronze font-medium tracking-wide">
+          No means tests. No public lines. No data sold.
+        </p>
+        <p class="text-xs text-mutedOnDark">
+          Interactive prototype &bull; Simulated locally in browser; no real orders or data transmissions.
+        </p>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-4">
+        <button
+          type="button"
+          onclick="openPartnerModal()"
+          class="text-xs uppercase tracking-[0.14em] text-ivory hover:text-bronze border border-hairlineDark hover:border-bronze/50 px-4 py-2.5 rounded-full transition-colors cursor-pointer"
+        >
+          Partner &amp; Contact
+        </button>
+        <span class="text-xs text-mutedOnDark">&copy; <span id="year">2026</span></span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- =========================================================
+       PRIVATE REQUEST MODAL
+  ========================================================= -->
+  <div
+    id="request-modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="request-modal-title"
+    class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-xs"
+  >
+    <div class="bg-obsidianElevated border border-hairlineDark rounded-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto p-6 sm:p-8 animate-modal text-ivory">
+      <div class="flex items-start justify-between gap-4 pb-5 border-b border-hairlineDark">
+        <div>
+          <p class="text-[11px] uppercase tracking-[0.18em] text-bronze font-semibold">No ID &bull; No Income Forms</p>
+          <h2 id="request-modal-title" class="font-editorial text-3xl text-ivory mt-1">Request food privately</h2>
+        </div>
+        <button
+          type="button"
+          onclick="closeRequestModal()"
+          aria-label="Close modal"
+          class="p-2 rounded-lg border border-hairlineDark text-mutedOnDark hover:text-ivory transition-colors cursor-pointer"
+        >
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <form id="request-form" class="pt-6 space-y-5">
+        <!-- FormSubmit Configuration & Honeypot -->
+        <input type="hidden" name="_subject" value="QuietTable — New Private Food Request" />
+        <input type="hidden" name="_template" value="table" />
+        <input type="text" name="_honey" tabindex="-1" autocomplete="off" class="hidden" aria-hidden="true" />
+
+        <!-- Support Format -->
+        <fieldset class="space-y-2">
+          <legend class="text-xs uppercase tracking-[0.14em] text-mutedOnDark font-semibold">Support format</legend>
+          <div class="grid grid-cols-1 gap-2.5">
+            <label class="format-option flex items-center justify-between p-3.5 rounded-xl border border-bronze bg-obsidian cursor-pointer transition-colors">
+              <div class="flex items-center gap-3">
+                <input type="radio" name="support_format" value="Prepared meals" class="accent-bronze" checked />
+                <span class="text-sm font-medium text-ivory">Prepared meals</span>
+              </div>
+              <span class="text-xs text-mutedOnDark">Ready or low-heat</span>
+            </label>
+
+            <label class="format-option flex items-center justify-between p-3.5 rounded-xl border border-hairlineDark bg-obsidian/60 hover:border-hairlineDark/80 cursor-pointer transition-colors">
+              <div class="flex items-center gap-3">
+                <input type="radio" name="support_format" value="Pantry staples" class="accent-bronze" />
+                <span class="text-sm font-medium text-ivory">Pantry staples</span>
+              </div>
+              <span class="text-xs text-mutedOnDark">Everyday essentials</span>
+            </label>
+
+            <label class="format-option flex items-center justify-between p-3.5 rounded-xl border border-hairlineDark bg-obsidian/60 hover:border-hairlineDark/80 cursor-pointer transition-colors">
+              <div class="flex items-center gap-3">
+                <input type="radio" name="support_format" value="Senior / mobility drop-off" class="accent-bronze" />
+                <span class="text-sm font-medium text-ivory">Senior / mobility drop-off</span>
+              </div>
+              <span class="text-xs text-mutedOnDark">Easy-open &amp; doorstep</span>
+            </label>
+          </div>
+        </fieldset>
+
+        <!-- Preferred Window / Handoff -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="space-y-1.5">
+            <label for="handoff-mode" class="block text-xs uppercase tracking-[0.14em] text-mutedOnDark font-semibold">Handoff</label>
+            <select id="handoff-mode" name="handoff_mode" class="w-full rounded-xl border border-hairlineDark bg-obsidian px-3.5 py-2.5 text-sm text-ivory">
+              <option value="Discreet doorstep">Discreet doorstep</option>
+              <option value="Private locker">Private locker</option>
+              <option value="Trusted proxy">Trusted proxy</option>
+            </select>
+          </div>
+
+          <div class="space-y-1.5">
+            <label for="preferred-window" class="block text-xs uppercase tracking-[0.14em] text-mutedOnDark font-semibold">Preferred window</label>
+            <select id="preferred-window" name="preferred_window" class="w-full rounded-xl border border-hairlineDark bg-obsidian px-3.5 py-2.5 text-sm text-ivory">
+              <option value="Morning (8–11 AM)">Morning (8–11 AM)</option>
+              <option value="Afternoon (12–4 PM)">Afternoon (12–4 PM)</option>
+              <option value="Evening (5–8 PM)">Evening (5–8 PM)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Optional Dietary Note -->
+        <div class="space-y-1.5">
+          <label for="dietary-note" class="block text-xs uppercase tracking-[0.14em] text-mutedOnDark font-semibold">
+            Optional dietary or drop-off note
+          </label>
+          <textarea
+            id="dietary-note"
+            name="dietary_note"
+            rows="2"
+            placeholder="e.g., Low sodium, vegetarian, no bell—leave by side gate."
+            class="w-full rounded-xl border border-hairlineDark bg-obsidian px-3.5 py-2.5 text-sm text-ivory placeholder:text-mutedOnDark/60"
+          ></textarea>
+        </div>
+
+        <!-- Inline Error Message -->
+        <div id="request-error" role="alert" class="hidden p-3 rounded-xl bg-obsidian border border-red-400/50 text-xs text-red-200"></div>
+
+        <div class="flex items-center justify-end gap-3 pt-2">
+          <button
+            type="button"
+            onclick="closeRequestModal()"
+            class="px-4 py-2.5 text-xs uppercase tracking-[0.14em] text-mutedOnDark hover:text-ivory cursor-pointer"
+          >
+            Cancel
+          </button>
+          <button
+            type="submit"
+            id="request-submit-btn"
+            class="bg-bronze hover:bg-bronzeHover disabled:opacity-60 text-obsidian text-xs font-semibold uppercase tracking-[0.14em] px-6 py-3 rounded-full transition-colors cursor-pointer"
+          >
+            Confirm quietly
+          </button>
+        </div>
+      </form>
+
+      <!-- Instant Quiet Confirmation -->
+      <div id="request-confirmation" class="hidden pt-6 space-y-5">
+        <div class="p-4 rounded-xl bg-obsidian border border-bronze/40 space-y-1.5">
+          <p class="text-xs uppercase tracking-[0.16em] text-bronze font-semibold">Quiet Confirmation</p>
+          <h3 class="font-editorial text-2xl text-ivory">Your request has been sent—no questions asked.</h3>
+          <p class="text-xs text-mutedOnDark">Dispatched quietly via FormSubmit. Zero proof of need required.</p>
+        </div>
+
+        <div id="request-summary" class="p-4 rounded-xl bg-obsidian/70 border border-hairlineDark space-y-2 text-xs sm:text-sm"></div>
+
+        <div class="flex items-center justify-between pt-2">
+          <button
+            type="button"
+            onclick="resetRequestModal()"
+            class="text-xs uppercase tracking-[0.14em] text-mutedOnDark hover:text-ivory cursor-pointer"
+          >
+            Send another
+          </button>
+          <button
+            type="button"
+            onclick="closeRequestModal()"
+            class="bg-bronze hover:bg-bronzeHover text-obsidian text-xs font-semibold uppercase tracking-[0.14em] px-5 py-2.5 rounded-full transition-colors cursor-pointer"
+          >
+            Done
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       PARTNER & CONTACT MODAL
+  ========================================================= -->
+  <div
+    id="partner-modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="partner-modal-title"
+    class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-xs"
+  >
+    <div class="bg-obsidianElevated border border-hairlineDark rounded-2xl w-full max-w-md p-6 sm:p-7 animate-modal text-ivory space-y-5">
+      <div class="flex items-start justify-between gap-4 border-b border-hairlineDark pb-4">
+        <div>
+          <p class="text-[11px] uppercase tracking-[0.18em] text-bronze font-semibold">Partner &amp; Contact</p>
+          <h3 id="partner-modal-title" class="font-editorial text-2xl text-ivory mt-0.5">Quiet fulfillment inquiries</h3>
+        </div>
+        <button
+          type="button"
+          onclick="closePartnerModal()"
+          aria-label="Close partner modal"
+          class="p-2 rounded-lg border border-hairlineDark text-mutedOnDark hover:text-ivory transition-colors cursor-pointer"
+        >
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <form id="partner-form" class="space-y-4">
+        <div class="space-y-1.5">
+          <label for="partner-role" class="block text-xs uppercase tracking-[0.14em] text-mutedOnDark font-semibold">Role</label>
+          <select id="partner-role" class="w-full rounded-xl border border-hairlineDark bg-obsidian px-3.5 py-2.5 text-sm text-ivory">
+            <option value="Food supplier / grocer">Food supplier / grocer</option>
+            <option value="Clinic / senior care">Clinic / senior care</option>
+            <option value="Community / civic partner">Community / civic partner</option>
+          </select>
+        </div>
+
+        <div class="space-y-1.5">
+          <label for="partner-message" class="block text-xs uppercase tracking-[0.14em] text-mutedOnDark font-semibold">Message</label>
+          <textarea
+            id="partner-message"
+            rows="2"
+            placeholder="Share how you would like to support stigma-free access..."
+            class="w-full rounded-xl border border-hairlineDark bg-obsidian px-3.5 py-2.5 text-sm text-ivory placeholder:text-mutedOnDark/60"
+          ></textarea>
+        </div>
+
+        <div id="partner-status" class="hidden p-3 rounded-xl bg-obsidian border border-bronze/40 text-xs text-ivory"></div>
+
+        <div class="flex justify-end gap-3 pt-1">
+          <button type="button" onclick="closePartnerModal()" class="px-4 py-2 text-xs uppercase tracking-[0.14em] text-mutedOnDark hover:text-ivory cursor-pointer">
+            Close
+          </button>
+          <button type="submit" class="bg-bronze hover:bg-bronzeHover text-obsidian text-xs font-semibold uppercase tracking-[0.14em] px-5 py-2.5 rounded-full transition-colors cursor-pointer">
+            Send note
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       INTERACTION & SCROLL REVEAL SCRIPT
+  ========================================================= -->
+  <script>
+    (function () {
+      'use strict';
+
+      const yearEl = document.getElementById('year');
+      if (yearEl) yearEl.textContent = String(new Date().getFullYear());
+
+      function announce(msg) {
+        const el = document.getElementById('sr-announcer');
+        if (!el) return;
+        el.textContent = '';
+        window.setTimeout(() => { el.textContent = msg; }, 25);
+      }
+
+      function escapeHtml(text) {
+        return String(text)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#039;');
+      }
+
+      // 1. Mobile Navigation Drawer
+      const menuToggle = document.getElementById('mobile-menu-toggle');
+      const mobileNav = document.getElementById('mobile-nav');
+      const iconHamburger = document.getElementById('icon-hamburger');
+      const iconClose = document.getElementById('icon-close');
+
+      function setMenuOpen(isOpen) {
+        if (!mobileNav || !menuToggle) return;
+        mobileNav.classList.toggle('hidden', !isOpen);
+        menuToggle.setAttribute('aria-expanded', String(isOpen));
+        iconHamburger?.classList.toggle('hidden', isOpen);
+        iconClose?.classList.toggle('hidden', !isOpen);
+      }
+
+      menuToggle?.addEventListener('click', () => {
+        const expanded = menuToggle.getAttribute('aria-expanded') === 'true';
+        setMenuOpen(!expanded);
+      });
+
+      document.querySelectorAll('.mobile-link').forEach((link) => {
+        link.addEventListener('click', () => setMenuOpen(false));
+      });
+
+      // 2. Scroll Reveal Observer (Respects Reduced Motion)
+      const revealItems = document.querySelectorAll('.reveal');
+      const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      if (prefersReducedMotion || !('IntersectionObserver' in window)) {
+        revealItems.forEach((el) => el.classList.add('is-visible'));
+      } else {
+        const observer = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) {
+                entry.target.classList.add('is-visible');
+                observer.unobserve(entry.target);
+              }
+            });
+          },
+          { threshold: 0.12, rootMargin: '0px 0px -36px 0px' }
+        );
+        revealItems.forEach((el) => observer.observe(el));
+      }
+
+      // 3. Private Request Modal Logic (Wired to FormSubmit AJAX)
+      const FORMSUBMIT_ENDPOINT = 'https://formsubmit.co/ajax/dhairya@dezai.org';
+      const reqModal = document.getElementById('request-modal');
+      const reqForm = document.getElementById('request-form');
+      const reqSubmitBtn = document.getElementById('request-submit-btn');
+      const reqError = document.getElementById('request-error');
+      const reqConfirmation = document.getElementById('request-confirmation');
+      const reqSummary = document.getElementById('request-summary');
+
+      function syncFormatCards() {
+        document.querySelectorAll('.format-option').forEach((label) => {
+          const input = label.querySelector('input[type="radio"]');
+          if (input && input.checked) {
+            label.classList.remove('border-hairlineDark', 'bg-obsidian/60');
+            label.classList.add('border-bronze', 'bg-obsidian');
+          } else {
+            label.classList.remove('border-bronze', 'bg-obsidian');
+            label.classList.add('border-hairlineDark', 'bg-obsidian/60');
+          }
+        });
+      }
+
+      function showRequestError(message) {
+        if (!reqError) return;
+        reqError.textContent = message;
+        reqError.classList.remove('hidden');
+      }
+
+      function clearRequestError() {
+        if (!reqError) return;
+        reqError.textContent = '';
+        reqError.classList.add('hidden');
+      }
+
+      document.querySelectorAll('.format-option input[type="radio"]').forEach((radio) => {
+        radio.addEventListener('change', syncFormatCards);
+      });
+
+      window.openRequestModal = function openRequestModal() {
+        if (!reqModal) return;
+        setMenuOpen(false);
+        clearRequestError();
+        reqModal.classList.remove('hidden');
+        reqModal.classList.add('flex');
+        document.body.style.overflow = 'hidden';
+        syncFormatCards();
+        announce('Private food request dialog opened');
+      };
+
+      window.closeRequestModal = function closeRequestModal() {
+        if (!reqModal) return;
+        reqModal.classList.add('hidden');
+        reqModal.classList.remove('flex');
+        document.body.style.overflow = '';
+      };
+
+      window.resetRequestModal = function resetRequestModal() {
+        if (!reqForm || !reqConfirmation) return;
+        clearRequestError();
+        reqForm.reset();
+        syncFormatCards();
+        reqConfirmation.classList.add('hidden');
+        reqForm.classList.remove('hidden');
+      };
+
+      if (reqForm) {
+        reqForm.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          clearRequestError();
+
+          const checkedFormat = reqForm.querySelector('input[name="support_format"]:checked');
+          const formatVal = checkedFormat ? checkedFormat.value : 'Prepared meals';
+          const handoffVal = document.getElementById('handoff-mode')?.value || 'Discreet doorstep';
+          const windowVal = document.getElementById('preferred-window')?.value || 'Morning (8–11 AM)';
+          const noteRaw = document.getElementById('dietary-note')?.value.trim() || '';
+          const noteVal = noteRaw || 'None specified';
+
+          const originalBtnText = reqSubmitBtn ? reqSubmitBtn.textContent : 'Confirm quietly';
+          if (reqSubmitBtn) {
+            reqSubmitBtn.disabled = true;
+            reqSubmitBtn.textContent = 'Sending quietly…';
+          }
+
+          try {
+            const formData = new FormData(reqForm);
+            const response = await fetch(FORMSUBMIT_ENDPOINT, {
+              method: 'POST',
+              headers: { 'Accept': 'application/json' },
+              body: formData
+            });
+
+            const data = await response.json();
+            const isSuccess = response.ok && (data.success === 'true' || data.success === true || data.ok === true);
+
+            if (!isSuccess) {
+              throw new Error(data.message || 'Unable to send request right now. Please try again.');
+            }
+
+            if (reqSummary) {
+              reqSummary.innerHTML = `
+                <div class="flex justify-between gap-4 border-b border-hairlineDark pb-2">
+                  <span class="text-mutedOnDark">Format</span>
+                  <span class="text-ivory font-medium">${escapeHtml(formatVal)}</span>
+                </div>
+                <div class="flex justify-between gap-4 border-b border-hairlineDark pb-2">
+                  <span class="text-mutedOnDark">Handoff &amp; Window</span>
+                  <span class="text-ivory font-medium text-right">${escapeHtml(handoffVal)} &bull; ${escapeHtml(windowVal)}</span>
+                </div>
+                <div class="flex justify-between gap-4">
+                  <span class="text-mutedOnDark">Note</span>
+                  <span class="text-ivory font-medium text-right max-w-xs">${escapeHtml(noteVal)}</span>
+                </div>
+              `;
+            }
+
+            reqForm.classList.add('hidden');
+            if (reqConfirmation) reqConfirmation.classList.remove('hidden');
+            announce('Quiet request sent and confirmation displayed');
+          } catch (err) {
+            const msg = err && err.message ? err.message : 'Network error while sending request. Please try again.';
+            showRequestError(msg);
+            announce('Error sending request');
+          } finally {
+            if (reqSubmitBtn) {
+              reqSubmitBtn.disabled = false;
+              reqSubmitBtn.textContent = originalBtnText;
+            }
+          }
+        });
+      }
+
+      // 4. Partner Modal Logic
+      const partModal = document.getElementById('partner-modal');
+      const partForm = document.getElementById('partner-form');
+      const partStatus = document.getElementById('partner-status');
+
+      window.openPartnerModal = function openPartnerModal() {
+        if (!partModal) return;
+        partModal.classList.remove('hidden');
+        partModal.classList.add('flex');
+        document.body.style.overflow = 'hidden';
+      };
+
+      window.closePartnerModal = function closePartnerModal() {
+        if (!partModal) return;
+        partModal.classList.add('hidden');
+        partModal.classList.remove('flex');
+        document.body.style.overflow = '';
+      };
+
+      if (partForm) {
+        partForm.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const role = document.getElementById('partner-role')?.value || 'Partner';
+          if (partStatus) {
+            partStatus.textContent = `Simulated inquiry noted for ${role}. QuietTable partnerships prioritize strict recipient privacy and unbranded fulfillment.`;
+            partStatus.classList.remove('hidden');
+          }
+        });
+      }
+
+      // Backdrop & Escape dismissals
+      if (reqModal) {
+        reqModal.addEventListener('click', (e) => {
+          if (e.target === reqModal) window.closeRequestModal();
+        });
+      }
+
+      if (partModal) {
+        partModal.addEventListener('click', (e) => {
+          if (e.target === partModal) window.closePartnerModal();
+        });
+      }
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          window.closeRequestModal();
+          window.closePartnerModal();
+          setMenuOpen(false);
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
